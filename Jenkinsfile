@@ -53,6 +53,7 @@ pipeline {
             steps {
                 withSonarQubeEnv('SonarQube') {
                     sh '''
+                        rm -rf .pytest_cache .scannerwork
                         WIN_PWD=$(pwd -W)
                         docker run --rm \
                             -e SONAR_HOST_URL="http://host.docker.internal:9000" \
@@ -60,12 +61,14 @@ pipeline {
                             -v "${WIN_PWD}:/usr/src" \
                             sonarsource/sonar-scanner-cli \
                             -Dproject.settings=sonar-project.properties \
+                            -Dsonar.working.directory=/usr/src/.scannerwork \
                             -Dsonar.projectVersion=${IMAGE_TAG}
                     '''
                 }
             }
         }
 
+        
         stage('Quality Gate') {
             steps {
                 timeout(time: 5, unit: 'MINUTES') {
