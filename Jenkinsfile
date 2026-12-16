@@ -88,7 +88,10 @@ pipeline {
         stage('Deploy') {
             steps {
                 sh '''
-                    docker compose up -d --no-deps --force-recreate app
+                    if [ ! -f .env ] && [ -f .env.example ]; then
+                        cp .env.example .env
+                    fi
+                    docker compose up -d --force-recreate app
                 '''
             }
         }
