@@ -12,6 +12,8 @@ pipeline {
         IMAGE_TAG = "${env.BUILD_NUMBER}"
         VENV_DIR = '.venv'
         APP_URL = 'http://localhost:5000'
+        PYTHON_BIN = '/c/Users/Tanushree M/AppData/Local/Programs/Python/Python312/python.exe'
+        MSYS_NO_PATHCONV = '1'
     }
 
     stages {
@@ -24,9 +26,9 @@ pipeline {
         stage('Install Dependencies') {
             steps {
                 sh '''
-                    python3 -m venv ${VENV_DIR}
-                    ${VENV_DIR}/bin/pip install --upgrade pip==24.3.1
-                    ${VENV_DIR}/bin/pip install -r requirements.txt
+                    "${PYTHON_BIN}" -m venv ${VENV_DIR}
+                    ${VENV_DIR}/Scripts/pip.exe install --upgrade pip==24.3.1
+                    ${VENV_DIR}/Scripts/pip.exe install -r requirements.txt
                 '''
             }
         }
@@ -34,7 +36,7 @@ pipeline {
         stage('Test & Coverage') {
             steps {
                 sh '''
-                    ${VENV_DIR}/bin/pytest \
+                    ${VENV_DIR}/Scripts/pytest.exe \
                         --cov=app \
                         --cov-report=term-missing \
                         --cov-report=xml:coverage.xml \
@@ -49,7 +51,12 @@ pipeline {
             steps {
                 withSonarQubeEnv('SonarQube') {
                     sh '''
-                        sonar-scanner \
+                        WIN_PWD=$(pwd -W)
+                        docker run --rm \
+                            -e SONAR_HOST_URL="http://host.docker.internal:9000" \
+                            -e SONAR_TOKEN="${SONAR_AUTH_TOKEN}" \
+                            -v "${WIN_PWD}:/usr/src" \
+                            sonarsource/sonar-scanner-cli \
                             -Dproject.settings=sonar-project.properties \
                             -Dsonar.projectVersion=${IMAGE_TAG}
                     '''
