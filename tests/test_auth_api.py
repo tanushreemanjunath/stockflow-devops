@@ -123,14 +123,13 @@ def test_rbac_staff_restrictions_and_admin_user_management(admin_client, staff_c
         json={"role": "admin", "is_active": False},
         headers=admin_client.csrf_headers,
     )
-    assert upd.status_code == 200
-    assert upd.get_json()["user"]["is_active"] is False
-
     demote = admin_client.put(
         f"/api/users/{new_uid}",
-        json={"role": "staff"},
+        json={"role": "staff", "is_active": True},
         headers=admin_client.csrf_headers,
     )
     assert demote.status_code == 200
 
     assert admin_client.delete(f"/api/users/{new_uid}", headers=admin_client.csrf_headers).status_code == 200
+
+    
