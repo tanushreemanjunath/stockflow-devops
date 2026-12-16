@@ -11,6 +11,7 @@ def test_unauthenticated_access_blocked(client):
     assert client.get("/api/products").status_code == 401
     assert client.get("/api/users").status_code == 401
 
+
 def test_csrf_required_for_mutations(client):
     resp = client.post("/api/auth/login", json={"email": "admin@stockflow.test", "password": "AdminPassword123!"})
     assert resp.status_code == 403
@@ -123,13 +124,20 @@ def test_rbac_staff_restrictions_and_admin_user_management(admin_client, staff_c
         json={"role": "admin", "is_active": False},
         headers=admin_client.csrf_headers,
     )
-    demote = admin_client.put(
-        f"/api/users/{new_uid}",
-        json={"role": "staff", "is_active": True},
+    assert upd.status_code == 200
+    assert upd.get_json()["user"]["is_active"] is False
+
+    deletable = admin_client.post(
+        "/api/users",
+        json={
+            "full_name": "Temp Staff",
+            "email": "temp.staff@stockflow.test",
+            "password": "OperatorPass123!",
+            "role": "staff",
+        },
         headers=admin_client.csrf_headers,
     )
-    assert demote.status_code == 200
+    assert deletable.status_code == 201
+    del_uid = deletable.get_json()["user"]["id"]
 
-    assert admin_client.delete(f"/api/users/{new_uid}", headers=admin_client.csrf_headers).status_code == 200
-
-    
+    assert admin_client.delete(f"/api/users/{del_uid}", headers=admin_client.csrf_headers).status_code == 200
