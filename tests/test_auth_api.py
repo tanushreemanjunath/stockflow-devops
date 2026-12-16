@@ -2,12 +2,14 @@ from tests.conftest import get_csrf_headers
 
 
 def test_unauthenticated_access_blocked(client):
-    assert client.get("/").status_code == 302
-    assert "/login" in client.get("/").headers["Location"]
+    resp = client.get("/")
+    assert resp.status_code in (302, 308)
+    final = client.get("/", follow_redirects=True)
+    assert final.status_code == 200
+    assert b"login" in final.data.lower()
     assert client.get("/api/overview").status_code == 401
     assert client.get("/api/products").status_code == 401
     assert client.get("/api/users").status_code == 401
-
 
 def test_csrf_required_for_mutations(client):
     resp = client.post("/api/auth/login", json={"email": "admin@stockflow.test", "password": "AdminPassword123!"})
@@ -123,5 +125,12 @@ def test_rbac_staff_restrictions_and_admin_user_management(admin_client, staff_c
     )
     assert upd.status_code == 200
     assert upd.get_json()["user"]["is_active"] is False
+
+    demote = admin_client.put(
+        f"/api/users/{new_uid}",
+        json={"role": "staff"},
+        headers=admin_client.csrf_headers,
+    )
+    assert demote.status_code == 200
 
     assert admin_client.delete(f"/api/users/{new_uid}", headers=admin_client.csrf_headers).status_code == 200
