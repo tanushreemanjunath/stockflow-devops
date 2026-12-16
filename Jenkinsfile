@@ -27,11 +27,13 @@ pipeline {
             steps {
                 sh '''
                     "${PYTHON_BIN}" -m venv ${VENV_DIR}
-                    ${VENV_DIR}/Scripts/pip.exe install --upgrade pip==24.3.1
-                    ${VENV_DIR}/Scripts/pip.exe install -r requirements.txt
+                    ${VENV_DIR}/Scripts/python.exe -m pip install --upgrade pip==24.3.1
+                    ${VENV_DIR}/Scripts/python.exe -m pip install -r requirements.txt
                 '''
             }
         }
+
+        
 
         stage('Test & Coverage') {
             steps {
