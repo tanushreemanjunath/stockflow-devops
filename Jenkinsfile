@@ -86,15 +86,15 @@ pipeline {
         }
 
         stage('Deploy') {
-            steps {
-                sh '''
-                    if [ ! -f .env ] && [ -f .env.example ]; then
-                        cp .env.example .env
-                    fi
-                    docker compose up -d --force-recreate app
-                '''
-            }
-        }
+         steps {
+             sh '''
+                 if [ ! -f .env ] && [ -f .env.example ]; then
+                     cp .env.example .env
+                 fi
+                 docker compose -p stockflow up -d --force-recreate app
+             '''
+         }
+     }
 
         stage('Smoke Test') {
             steps {
