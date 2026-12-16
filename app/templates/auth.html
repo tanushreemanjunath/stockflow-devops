@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}StockFlow — {% if mode == 'register' %}Create Account{% else %}Sign In{% endif %}{% endblock %}
+{% block body_class %}sf-auth-body{% endblock %}
+
+{% block content %}
+<main class="sf-auth-shell">
+  <div class="sf-auth-grid">
+    <section class="sf-auth-brand-panel">
+      <div class="sf-brand-lockup">
+        <div class="sf-logo-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2.5L20.5 7.25V16.75L12 21.5L3.5 16.75V7.25L12 2.5Z" stroke="url(#sfGradAuth)" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M12 12L20.5 7.25M12 12V21.5M12 12L3.5 7.25" stroke="url(#sfGradAuth)" stroke-width="1.6" stroke-linecap="round"/>
+            <defs>
+              <linearGradient id="sfGradAuth" x1="3" y1="2" x2="21" y2="22" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#8B5CF6"/>
+                <stop offset="1" stop-color="#22D3EE"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div>
+          <span class="sf-brand-name">StockFlow</span>
+          <span class="sf-brand-tag">WMS v1.0</span>
+        </div>
+      </div>
+
+      <h1 class="sf-auth-hero-title">Precision inventory control for modern warehouses.</h1>
+      <p class="sf-auth-hero-sub">
+        Track every SKU in real time, enforce immutable stock ledgers with row-locked transactions, and monitor operational health end to end.
+      </p>
+
+      <div class="sf-auth-feature-list">
+        <div class="sf-auth-feature-item">
+          <span class="sf-feature-icon"><i data-lucide="shield-check"></i></span>
+          <div>
+            <strong>Atomic Stock Ledger</strong>
+            <p>Row-locked incoming &amp; outgoing movements ensure stock never drops below zero.</p>
+          </div>
+        </div>
+        <div class="sf-auth-feature-item">
+          <span class="sf-feature-icon"><i data-lucide="activity"></i></span>
+          <div>
+            <strong>Live Analytics &amp; Alerts</strong>
+            <p>30-day rolling deltas, threshold severity alerts, and one-click CSV reporting.</p>
+          </div>
+        </div>
+        <div class="sf-auth-feature-item">
+          <span class="sf-feature-icon"><i data-lucide="layers"></i></span>
+          <div>
+            <strong>DevOps Observability</strong>
+            <p>Multi-worker Prometheus metrics, Grafana dashboards, and automated CI quality gates.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sf-auth-card-wrap">
+      <div class="sf-auth-card sf-glass">
+        <div class="sf-auth-tabs" role="tablist">
+          <button type="button" class="sf-auth-tab {% if mode != 'register' %}active{% endif %}" data-auth-mode="login">
+            Sign In
+          </button>
+          <button type="button" class="sf-auth-tab {% if mode == 'register' %}active{% endif %}" data-auth-mode="register">
+            Create Account
+          </button>
+        </div>
+
+        <div id="auth-alert" class="sf-inline-alert d-none" role="alert"></div>
+
+        <form id="login-form" class="sf-form {% if mode == 'register' %}d-none{% endif %}" novalidate>
+          <div class="sf-auth-heading">
+            <h2>Welcome back</h2>
+            <p>Enter your warehouse operator credentials to continue.</p>
+          </div>
+
+          <div class="sf-field">
+            <label for="login-email">Work Email</label>
+            <div class="sf-input-icon-wrap">
+              <i data-lucide="mail"></i>
+              <input id="login-email" name="email" type="email" class="sf-input" placeholder="name@company.com" autocomplete="email" required />
+            </div>
+          </div>
+
+          <div class="sf-field">
+            <label for="login-password">Password</label>
+            <div class="sf-input-icon-wrap">
+              <i data-lucide="lock"></i>
+              <input id="login-password" name="password" type="password" class="sf-input" placeholder="Enter your password" autocomplete="current-password" required />
+              <button type="button" class="sf-password-toggle" data-toggle-pw="login-password" aria-label="Toggle password visibility">
+                <i data-lucide="eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="sf-btn sf-btn-primary w-100" id="login-submit">
+            <span class="sf-btn-label">Sign in to StockFlow</span>
+            <span class="sf-spinner d-none" aria-hidden="true"></span>
+          </button>
+
+          <div class="sf-auth-footnote">
+            <i data-lucide="info"></i>
+            <span>Initial administrator credentials are configured via your <code>.env</code> environment variables.</span>
+          </div>
+        </form>
+
+        <form id="register-form" class="sf-form {% if mode != 'register' %}d-none{% endif %}" novalidate>
+          <div class="sf-auth-heading">
+            <h2>Create a staff account</h2>
+            <p>New registrations receive warehouse staff permissions. Admins can upgrade roles in Settings.</p>
+          </div>
+
+          <div class="sf-field">
+            <label for="reg-name">Full Name</label>
+            <div class="sf-input-icon-wrap">
+              <i data-lucide="user"></i>
+              <input id="reg-name" name="full_name" type="text" class="sf-input" placeholder="Jordan Lee" autocomplete="name" required />
+            </div>
+          </div>
+
+          <div class="sf-field">
+            <label for="reg-email">Work Email</label>
+            <div class="sf-input-icon-wrap">
+              <i data-lucide="mail"></i>
+              <input id="reg-email" name="email" type="email" class="sf-input" placeholder="jordan@company.com" autocomplete="email" required />
+            </div>
+          </div>
+
+          <div class="sf-field">
+            <label for="reg-password">Password</label>
+            <div class="sf-input-icon-wrap">
+              <i data-lucide="lock"></i>
+              <input id="reg-password" name="password" type="password" class="sf-input" placeholder="Minimum 8 characters" autocomplete="new-password" minlength="8" required />
+              <button type="button" class="sf-password-toggle" data-toggle-pw="reg-password" aria-label="Toggle password visibility">
+                <i data-lucide="eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="sf-btn sf-btn-primary w-100" id="register-submit">
+            <span class="sf-btn-label">Create Staff Account</span>
+            <span class="sf-spinner d-none" aria-hidden="true"></span>
+          </button>
+        </form>
+      </div>
+    </section>
+  </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/api.js') }}"></script>
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+{% endblock %}

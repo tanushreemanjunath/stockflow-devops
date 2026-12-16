@@ -1,0 +1,29 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+test-results.xml
+
+# Local databases & Prometheus shards
+*.db
+*.sqlite
+*.sqlite3
+/tmp/prometheus_multiproc/
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

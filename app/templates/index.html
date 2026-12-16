@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% block title %}StockFlow — Warehouse Command Center{% endblock %}
+{% block body_class %}sf-app-body{% endblock %}
+
+{% block content %}
+<div class="sf-shell" id="sf-shell" data-initial-view="{{ initial_view }}">
+  <div class="sf-sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <aside class="sf-sidebar" id="sf-sidebar" aria-label="Primary Navigation">
+    <div class="sf-sidebar-header">
+      <a href="/overview" class="sf-brand-link" data-nav="overview">
+        <div class="sf-logo-mark">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2.5L20.5 7.25V16.75L12 21.5L3.5 16.75V7.25L12 2.5Z" stroke="url(#sfGradNav)" stroke-width="1.9" stroke-linejoin="round"/>
+            <path d="M12 12L20.5 7.25M12 12V21.5M12 12L3.5 7.25" stroke="url(#sfGradNav)" stroke-width="1.6" stroke-linecap="round"/>
+            <defs>
+              <linearGradient id="sfGradNav" x1="3" y1="2" x2="21" y2="22" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#8B5CF6"/>
+                <stop offset="1" stop-color="#22D3EE"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <span class="sf-brand-text">StockFlow</span>
+      </a>
+      <button type="button" class="sf-icon-btn sf-collapse-btn" id="sidebar-collapse-btn" title="Collapse sidebar" aria-label="Collapse sidebar">
+        <i data-lucide="panel-left-close"></i>
+      </button>
+    </div>
+
+    <nav class="sf-nav">
+      <div class="sf-nav-section-label">Operations</div>
+      <a href="/overview" class="sf-nav-item" data-nav="overview" data-tooltip="Overview">
+        <span class="sf-nav-pill"></span>
+        <i data-lucide="layout-dashboard"></i>
+        <span class="sf-nav-label">Overview</span>
+      </a>
+      <a href="/inventory" class="sf-nav-item" data-nav="inventory" data-tooltip="Inventory">
+        <span class="sf-nav-pill"></span>
+        <i data-lucide="boxes"></i>
+        <span class="sf-nav-label">Inventory</span>
+      </a>
+      <a href="/categories" class="sf-nav-item" data-nav="categories" data-tooltip="Categories">
+        <span class="sf-nav-pill"></span>
+        <i data-lucide="folder-kanban"></i>
+        <span class="sf-nav-label">Categories</span>
+      </a>
+      <a href="/movements" class="sf-nav-item" data-nav="movements" data-tooltip="Stock Movements">
+        <span class="sf-nav-pill"></span>
+        <i data-lucide="arrow-left-right"></i>
+        <span class="sf-nav-label">Stock Movements</span>
+      </a>
+      <a href="/suppliers" class="sf-nav-item" data-nav="suppliers" data-tooltip="Suppliers">
+        <span class="sf-nav-pill"></span>
+        <i data-lucide="truck"></i>
+        <span class="sf-nav-label">Suppliers</span>
+      </a>
+
+      <div class="sf-nav-section-label sf-nav-section-spacer">Intelligence</div>
+      <a href="/reports" class="sf-nav-item" data-nav="reports" data-tooltip="Reports & Analytics">
+        <span class="sf-nav-pill"></span>
+        <i data-lucide="bar-chart-3"></i>
+        <span class="sf-nav-label">Reports &amp; Analytics</span>
+      </a>
+      <a href="/settings" class="sf-nav-item" data-nav="settings" data-tooltip="Settings">
+        <span class="sf-nav-pill"></span>
+        <i data-lucide="settings"></i>
+        <span class="sf-nav-label">Settings</span>
+      </a>
+    </nav>
+
+    <div class="sf-sidebar-footer">
+      <button type="button" class="sf-sidebar-user" id="sidebar-user-btn" data-nav="settings">
+        <div class="sf-avatar" id="sidebar-avatar">
+          {{ current_user.full_name[:1]|upper }}
+        </div>
+        <div class="sf-sidebar-user-meta">
+          <span class="sf-sidebar-user-name" id="sidebar-user-name">{{ current_user.full_name }}</span>
+          <span class="sf-sidebar-user-role" id="sidebar-user-role">{{ current_user.role|upper }}</span>
+        </div>
+        <i data-lucide="chevrons-up-down" class="sf-sidebar-user-chevron"></i>
+      </button>
+    </div>
+  </aside>
+
+  <div class="sf-main">
+    <header class="sf-topbar sf-glass">
+      <div class="sf-topbar-left">
+        <button type="button" class="sf-icon-btn sf-mobile-menu-btn" id="mobile-menu-btn" aria-label="Open menu">
+          <i data-lucide="menu"></i>
+        </button>
+        <div class="sf-page-crumb">
+          <span class="sf-page-title" id="topbar-title">Overview</span>
+        </div>
+      </div>
+
+      <div class="sf-topbar-center">
+        <div class="sf-global-search" id="global-search-wrap">
+          <i data-lucide="search" class="sf-search-icon"></i>
+          <input
+            type="text"
+            id="global-search-input"
+            class="sf-search-input"
+            placeholder="Search SKUs, products, suppliers, references..."
+            autocomplete="off"
+          />
+          <kbd class="sf-kbd">⌘K</kbd>
+          <div class="sf-search-popover sf-glass d-none" id="global-search-results"></div>
+        </div>
+      </div>
+
+      <div class="sf-topbar-right">
+        <div class="sf-date-chip d-none d-md-flex" id="topbar-date">
+          <i data-lucide="calendar"></i>
+          <span></span>
+        </div>
+
+        <div class="sf-popover-anchor">
+          <button type="button" class="sf-icon-btn sf-notif-btn" id="notif-toggle-btn" aria-label="Notifications">
+            <i data-lucide="bell"></i>
+            <span class="sf-notif-badge d-none" id="notif-unread-badge">0</span>
+          </button>
+          <div class="sf-popover sf-notif-popover sf-glass d-none" id="notif-popover">
+            <div class="sf-popover-header">
+              <div>
+                <strong>Notifications</strong>
+                <span class="sf-muted-sm" id="notif-popover-subtitle">Alerts &amp; activity</span>
+              </div>
+              <button type="button" class="sf-link-btn" id="notif-mark-all-btn">Mark all read</button>
+            </div>
+            <div class="sf-popover-tabs" id="notif-filter-tabs">
+              <button type="button" class="sf-chip-tab active" data-notif-filter="all">All</button>
+              <button type="button" class="sf-chip-tab" data-notif-filter="alerts">Alerts</button>
+              <button type="button" class="sf-chip-tab" data-notif-filter="movement">Movements</button>
+            </div>
+            <div class="sf-notif-list" id="notif-list"></div>
+          </div>
+        </div>
+
+        <div class="sf-popover-anchor">
+          <button type="button" class="sf-avatar-btn" id="profile-menu-btn" aria-label="Account menu">
+            <span class="sf-avatar sf-avatar-sm" id="topbar-avatar">{{ current_user.full_name[:1]|upper }}</span>
+            <i data-lucide="chevron-down" class="sf-caret-icon"></i>
+          </button>
+          <div class="sf-popover sf-profile-popover sf-glass d-none" id="profile-popover">
+            <div class="sf-profile-summary">
+              <div class="sf-profile-name" id="dropdown-user-name">{{ current_user.full_name }}</div>
+              <div class="sf-profile-email" id="dropdown-user-email">{{ current_user.email }}</div>
+              <span class="sf-role-pill" id="dropdown-user-role">{{ current_user.role|upper }}</span>
+            </div>
+            <div class="sf-popover-divider"></div>
+            <button type="button" class="sf-menu-item" data-profile-action="settings">
+              <i data-lucide="user-cog"></i> Profile &amp; Settings
+            </button>
+            <button type="button" class="sf-menu-item" data-profile-action="password">
+              <i data-lucide="key-round"></i> Change Password
+            </button>
+            <div class="sf-popover-divider"></div>
+            <button type="button" class="sf-menu-item sf-menu-item-danger" id="logout-btn">
+              <i data-lucide="log-out"></i> Sign Out
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="sf-content" id="view-root"></main>
+  </div>
+</div>
+
+<div class="sf-modal-backdrop d-none" id="sf-modal-backdrop" role="dialog" aria-modal="true">
+  <div class="sf-modal sf-glass" id="sf-modal">
+    <div class="sf-modal-header">
+      <div>
+        <h3 class="sf-modal-title" id="sf-modal-title">Modal</h3>
+        <p class="sf-modal-subtitle d-none" id="sf-modal-subtitle"></p>
+      </div>
+      <button type="button" class="sf-icon-btn" id="sf-modal-close" aria-label="Close modal">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+    <div class="sf-modal-body" id="sf-modal-body"></div>
+  </div>
+</div>
+
+<div class="sf-drawer-backdrop d-none" id="sf-drawer-backdrop">
+  <aside class="sf-drawer sf-glass" id="sf-drawer" aria-label="Details Panel">
+    <div class="sf-drawer-header">
+      <div>
+        <h3 class="sf-drawer-title" id="sf-drawer-title">Details</h3>
+        <p class="sf-drawer-subtitle" id="sf-drawer-subtitle"></p>
+      </div>
+      <button type="button" class="sf-icon-btn" id="sf-drawer-close" aria-label="Close details">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+    <div class="sf-drawer-body" id="sf-drawer-body"></div>
+  </aside>
+</div>
+
+<script id="initial-user-data" type="application/json">{{ current_user|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/api.js') }}"></script>
+<script src="{{ url_for('static', filename='js/ui.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% endblock %}
